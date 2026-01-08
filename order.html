@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>COTTI Order</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  font-family: Arial, sans-serif;
+  padding: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+  background-color: #f8f8f8;
+}
+h1, h2 {
+  margin-top: 20px;
+  color: #333;
+}
+p {
+  color: #666;
+}
+button {
+  padding: 12px 18px;
+  margin: 6px;
+  font-size: 16px;
+  background-color: #fff;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-align: left;
+}
+button:hover {
+  background-color: #f0f0f0;
+  border-color: #4CAF50;
+}
+button.selected {
+  background-color: #4CAF50;
+  color: white;
+  border-color: #4CAF50;
+}
+.section {
+  margin-top: 20px;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: #fff;
+}
+.card {
+  border: 3px solid #4CAF50;
+  padding: 25px;
+  margin-top: 30px;
+  background-color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+.notice {
+  margin-top: 20px;
+  padding: 15px;
+  font-weight: bold;
+  color: #d32f2f;
+  background-color: #ffebee;
+  border-radius: 5px;
+}
+.allergy {
+  font-size: 12px;
+  color: #ff9800;
+  margin-top: 5px;
+}
+.info {
+  font-size: 13px;
+  color: #666;
+  margin-top: 5px;
+  font-style: italic;
+}
+.header-notice {
+  background-color: #e3f2fd;
+  padding: 15px;
+  border-radius: 8px;
+  margin: 20px 0;
+  color: #1565c0;
+}
+.drink-category {
+  font-size: 18px;
+  color: #333;
+  margin-top: 25px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #4CAF50;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Tap to Order</h1>
+<div class="header-notice">
+  <p>⚠️ <strong>Sorry, we don't have an English ordering app yet</strong></p>
+  <p>Tap to order here, then show this screen to our staff. They'll help you complete the order 😉</p>
+</div>
+
+<p>Please tap your choices. No speaking needed.</p>
+
+<h2>1. Choose Drink / 选择饮品</h2>
+
+<div class="drink-category">Classic Coffee / 经典咖啡</div>
+<div id="drinks-classic"></div>
+
+<div class="drink-category">Fruit Coffee / 果咖系列</div>
+<div id="drinks-fruit"></div>
+
+<div class="drink-category">Fruit Tea / 果茶系列</div>
+<div id="drinks-tea"></div>
+
+<div class="drink-category">Frappe & No Coffee / 库可冰 & 非咖啡</div>
+<div id="drinks-frappe"></div>
+
+<div id="options" style="display:none;">
+
+  <div class="section">
+    <h2>2. Temperature / 温度</h2>
+    <div id="temp"></div>
+    <div id="temp-note" class="info"></div>
+  </div>
+
+  <div class="section">
+    <h2>3. Sugar Level / 糖度</h2>
+    <div id="sugar"></div>
+    <div id="sugar-note" class="info"></div>
+  </div>
+
+  <div class="section" id="milkSection" style="display:none;">
+    <h2>Milk / 奶</h2>
+    <div id="milk-options"></div>
+    <div id="milk-note" class="info"></div>
+  </div>
+
+  <div class="section" id="extraSection" style="display:none;">
+    <h2>Extras / 加料</h2>
+    <div id="extra-options"></div>
+    <div id="extra-note" class="info"></div>
+  </div>
+
+</div>
+
+<div id="result"></div>
+
+<script>
+const drinks = [
+  // Classic Coffee - 经典咖啡
+  {
+    en:"Americano", 
+    cn:"美式咖啡", 
+    temp:["Iced","Hot"],
+    sugar:[0,50,100],
+    milk:"none",
+    canAddMilk:true,
+    canChangeMilk:false,
+    canAddShot:true,
+    hasBoba:false,
+    allergens:[],
+    category:"classic",
+    notes: {temp: "", sugar: "0%(No Sugar), 50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Honey Americano", 
+    cn:"蜂蜜美式", 
+    temp:["Iced"],
+    sugar:[50,100],
+    milk:"none",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:true,
+    hasBoba:false,
+    allergens:["Honey"],
+    category:"classic",
+    notes: {temp: "Iced only / 仅冰饮", sugar: "50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Extra Strong Americano", 
+    cn:"加浓美式", 
+    temp:["Iced","Hot"],
+    sugar:[0,50,100],
+    milk:"none",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:true,
+    hasBoba:false,
+    allergens:[],
+    category:"classic",
+    notes: {temp: "", sugar: "0%(No Sugar), 50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Classic Latte", 
+    cn:"经典拿铁", 
+    temp:["Iced","Hot"],
+    sugar:[0,50,100],
+    milk:"regular",
+    canAddMilk:true,
+    canChangeMilk:true,
+    canAddShot:true,
+    hasBoba:false,
+    allergens:["Milk"],
+    category:"classic",
+    notes: {temp: "", sugar: "0%(No Sugar), 50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Dark Chocolate Mocha", 
+    cn:"黑巧摩卡", 
+    temp:["Iced","Hot"],
+    sugar:[0,50,100],
+    milk:"regular",
+    canAddMilk:false,
+    canChangeMilk:false,
+    hasBoba:false,
+    allergens:["Milk"],
+    category:"classic",
+    notes: {temp: "", sugar: "0%(No Sugar), 50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Cappuccino", 
+    cn:"卡布奇诺", 
+    temp:["Hot"],
+    sugar:[0,50,100],
+    milk:"regular",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:true,
+    hasBoba:false,
+    allergens:["Milk"],
+    category:"classic",
+    notes: {temp: "Hot only / 仅热饮", sugar: "0%(No Sugar), 50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Espresso", 
+    cn:"浓缩咖啡", 
+    temp:["Hot"],
+    sugar:[],
+    milk:"none",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:false,
+    hasBoba:false,
+    allergens:[],
+    category:"classic",
+    notes: {temp: "Hot only / 仅热饮", sugar: "Fixed / 固定"}
+  },
+
+  // Fruit Coffee - 果咖系列
+  {
+    en:"Lemon Americano", 
+    cn:"柠萃美式", 
+    temp:["Iced"],
+    sugar:[0,50,100],
+    milk:"none",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:true,
+    hasBoba:false,
+    allergens:[],
+    category:"fruit",
+    notes: {temp: "Iced only / 仅冰饮", sugar: "0%(No Sugar), 50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Orange C Americano", 
+    cn:"橙C美式", 
+    temp:["Iced"],
+    sugar:[0,50,100],
+    milk:"none",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:true,
+    hasBoba:false,
+    allergens:[],
+    category:"fruit",
+    notes: {temp: "Iced only / 仅冰饮", sugar: "0%(No Sugar), 50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Apple Americano", 
+    cn:"苹果美式", 
+    temp:["Iced"],
+    sugar:[0,50,100],
+    milk:"none",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:true,
+    hasBoba:false,
+    allergens:[],
+    category:"fruit",
+    notes: {temp: "Iced only / 仅冰饮", sugar: "0%(No Sugar), 50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Grapefruit Americano", 
+    cn:"柚见美式", 
+    temp:["Iced"],
+    sugar:[0,50,100],
+    milk:"none",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:true,
+    hasBoba:false,
+    allergens:[],
+    category:"fruit",
+    notes: {temp: "Iced only / 仅冰饮", sugar: "0%(No Sugar), 50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Honey Lemon Sparkling Cold Brew", 
+    cn:"蜂蜜柠檬气泡冰萃", 
+    temp:["Iced"],
+    sugar:[50,100],
+    milk:"none",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:true,
+    hasBoba:false,
+    allergens:["Honey"],
+    category:"fruit",
+    notes: {temp: "Iced only / 仅冰饮", sugar: "50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Orange C Sparkling Cold Brew", 
+    cn:"橙C气泡冰萃", 
+    temp:["Iced"],
+    sugar:[0,50,100],
+    milk:"none",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:true,
+    hasBoba:false,
+    allergens:[],
+    category:"fruit",
+    notes: {temp: "Iced only / 仅冰饮", sugar: "0%(No Sugar), 50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Apple Sparkling Cold Brew", 
+    cn:"苹果气泡冰萃", 
+    temp:["Iced"],
+    sugar:[0,50,100],
+    milk:"none",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:true,
+    hasBoba:false,
+    allergens:[],
+    category:"fruit",
+    notes: {temp: "Iced only / 仅冰饮", sugar: "0%(No Sugar), 50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Grapefruit Sparkling Cold Brew", 
+    cn:"柚见气泡冰萃", 
+    temp:["Iced"],
+    sugar:[0,50,100],
+    milk:"none",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:true,
+    hasBoba:false,
+    allergens:[],
+    category:"fruit",
+    notes: {temp: "Iced only / 仅冰饮", sugar: "0%(No Sugar), 50%(Half Sugar), 100%(Full Sugar)"}
+  },
+
+  // Fruit Tea - 果茶系列
+  {
+    en:"Lemon Jasmine Iced Tea", 
+    cn:"柠萃茉莉冰茶", 
+    temp:["Iced"],
+    sugar:[0,50,100],
+    milk:"none",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:false,
+    hasBoba:false,
+    allergens:[],
+    category:"tea",
+    notes: {temp: "Iced only / 仅冰饮", sugar: "0%(No Sugar but still sweet), 50%(Half Sugar but still sweet), 100%(Full Sugar)"}
+  },
+  {
+    en:"Orange C Shaken Iced Tea", 
+    cn:"橙C手摇冰茶", 
+    temp:["Iced"],
+    sugar:[0,50,100],
+    milk:"none",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:false,
+    hasBoba:false,
+    allergens:[],
+    category:"tea",
+    notes: {temp: "Iced only / 仅冰饮", sugar: "0%(No Sugar but still sweet), 50%(Half Sugar but still sweet), 100%(Full Sugar)"}
+  },
+  {
+    en:"Grapefruit Shaken Iced Tea", 
+    cn:"柚见手摇冰茶", 
+    temp:["Iced"],
+    sugar:[0,50,100],
+    milk:"none",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:false,
+    hasBoba:false,
+    allergens:[],
+    category:"tea",
+    notes: {temp: "Iced only / 仅冰饮", sugar: "0%(No Sugar but still sweet), 50%(Half Sugar but still sweet), 100%(Full Sugar)"}
+  },
+
+  // Frappe & No Coffee - 库可冰 & 非咖啡
+  {
+    en:"Matcha Hazelnut Frappe", 
+    cn:"抹茶榛香库可冰", 
+    temp:["Iced"],
+    sugar:[50,100],
+    milk:"regular",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:false,
+    hasBoba:false,
+    allergens:["Milk","Nuts"],
+    category:"frappe",
+    notes: {temp: "Iced only / 仅冰饮", sugar: "50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Dark Chocolate Milk", 
+    cn:"黑巧牛乳", 
+    temp:["Iced","Hot"],
+    sugar:[0,50,100],
+    milk:"regular",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:false,
+    hasBoba:false,
+    allergens:["Milk"],
+    category:"frappe",
+    notes: {temp: "", sugar: "0%(No Sugar), 50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Jasmine Milk Tea", 
+    cn:"茉莉轻乳茶", 
+    temp:["Iced","Hot"],
+    sugar:[0,50,100],
+    milk:"regular",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:false,
+    hasBoba:false,
+    allergens:["Milk"],
+    category:"frappe",
+    notes: {temp: "", sugar: "0%(No Sugar), 50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Grapefruit Jasmine Frappe", 
+    cn:"柚见茉莉库可冰", 
+    temp:["Iced"],
+    sugar:[0,100],
+    milk:"regular",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:false,
+    hasBoba:true,
+    allergens:["Milk"],
+    category:"frappe",
+    notes: {temp: "Iced only / 仅冰饮", sugar: "0%(No Sugar but still sweet), 100%(Full Sugar)"}
+  },
+  {
+    en:"Matcha Tea Frappe", 
+    cn:"抹茶茶香库可冰", 
+    temp:["Iced"],
+    sugar:[0,50,100],
+    milk:"regular",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:false,
+    hasBoba:false,
+    allergens:["Milk"],
+    category:"frappe",
+    notes: {temp: "Iced only / 仅冰饮", sugar: "0%(No Sugar but still sweet), 50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Coconut Latte Frappe", 
+    cn:"生椰拿铁库可冰", 
+    temp:["Iced"],
+    sugar:[0,50,100],
+    milk:"regular",
+    canAddMilk:false,
+    canChangeMilk:false,
+    canAddShot:false,
+    hasBoba:false,
+    allergens:["Milk"],
+    category:"frappe",
+    notes: {temp: "Iced only / 仅冰饮", sugar: "0%(No Sugar but still sweet), 50%(Half Sugar), 100%(Full Sugar)"}
+  },
+  {
+    en:"Matcha Latte", 
+    cn:"抹茶拿铁", 
+    temp:["Iced","Hot"],
+    sugar:[0,50,100],
+    milk:"regular",
+    canAddMilk:false,
+    canChangeMilk:true,
+    canAddShot:false,
+    hasBoba:false,
+    allergens:["Milk"],
+    category:"frappe",
+    notes: {temp: "", sugar: "0%(No Sugar but slightly sweet), 50%(Half Sugar), 100%(Full Sugar)"}
+  }
+];
+
+let order = {};
+let selectedDrink = null;
+
+// 获取 DOM 元素
+const drinksClassicDiv = document.getElementById("drinks-classic");
+const drinksFruitDiv = document.getElementById("drinks-fruit");
+const drinksTeaDiv = document.getElementById("drinks-tea");
+const drinksFrappeDiv = document.getElementById("drinks-frappe");
+const optionsDiv = document.getElementById("options");
+const tempDiv = document.getElementById("temp");
+const tempNoteDiv = document.getElementById("temp-note");
+const sugarDiv = document.getElementById("sugar");
+const sugarNoteDiv = document.getElementById("sugar-note");
+const milkSection = document.getElementById("milkSection");
+const milkOptionsDiv = document.getElementById("milk-options");
+const milkNoteDiv = document.getElementById("milk-note");
+const extraSection = document.getElementById("extraSection");
+const extraOptionsDiv = document.getElementById("extra-options");
+const extraNoteDiv = document.getElementById("extra-note");
+const resultDiv = document.getElementById("result");
+
+// 分类初始化饮品按钮
+drinks.forEach((drink, index) => {
+  const btn = document.createElement("button");
+  btn.innerText = drink.en + " / " + drink.cn;
+  if (drink.allergens && drink.allergens.length > 0) {
+    const allergySpan = document.createElement("div");
+    allergySpan.className = "allergy";
+    allergySpan.innerText = "⚠️ Contains: " + drink.allergens.join(", ");
+    btn.appendChild(allergySpan);
+  }
+  btn.dataset.index = index;
+  btn.addEventListener("click", () => selectDrink(drink));
+  
+  // 根据类别添加到不同的容器
+  if (drink.category === "classic") {
+    drinksClassicDiv.appendChild(btn);
+  } else if (drink.category === "fruit") {
+    drinksFruitDiv.appendChild(btn);
+  } else if (drink.category === "tea") {
+    drinksTeaDiv.appendChild(btn);
+  } else if (drink.category === "frappe") {
+    drinksFrappeDiv.appendChild(btn);
+  }
+});
+
+function selectDrink(drink) {
+  // 重置所有按钮状态
+  document.querySelectorAll('#drinks-classic button, #drinks-fruit button, #drinks-tea button, #drinks-frappe button').forEach(btn => {
+    btn.classList.remove('selected');
+  });
+  
+  // 设置当前选中按钮
+  const selectedBtn = document.querySelector(`[data-index="${drinks.indexOf(drink)}"]`);
+  selectedBtn.classList.add('selected');
+  
+  selectedDrink = drink;
+  order = {
+    drink: drink,
+    en: drink.en,
+    cn: drink.cn,
+    temp: null,
+    sugar: null,
+    milk: null,
+    extra: []
+  };
+  
+  optionsDiv.style.display = "block";
+  
+  // 温度选项
+  tempDiv.innerHTML = "";
+  drink.temp.forEach(temp => {
+    const btn = document.createElement("button");
+    btn.innerText = temp;
+    btn.dataset.temp = temp;
+    btn.addEventListener("click", () => selectTemperature(temp, btn));
+    tempDiv.appendChild(btn);
+  });
+  
+  // 温度备注
+  if (drink.notes.temp) {
+    tempNoteDiv.innerHTML = drink.notes.temp;
+  } else {
+    tempNoteDiv.innerHTML = "";
+  }
+  
+  // 糖度选项
+  sugarDiv.innerHTML = "";
+  if (drink.sugar.length === 0 || drink.sugar[0] === "Fixed") {
+    sugarDiv.innerHTML = "<p>Fixed / 固定</p>";
+    order.sugar = "Fixed";
+  } else {
+    drink.sugar.forEach(sugar => {
+      const btn = document.createElement("button");
+      let sugarText = "";
+      if (sugar === 0) {
+        sugarText = "0% (No Sugar / 无糖)";
+        if (drink.notes.sugar && drink.notes.sugar.includes("still sweet") || drink.notes.sugar.includes("slightly sweet")) {
+          sugarText += " - Still sweet / 仍甜";
+        }
+      } else if (sugar === 50) {
+        sugarText = "50% (Half Sugar / 半糖)";
+        if (drink.notes.sugar && drink.notes.sugar.includes("but still sweet")) {
+          sugarText += " - Still sweet / 仍甜";
+        }
+      } else if (sugar === 100) {
+        sugarText = "100% (Full Sugar / 全糖)";
+      }
+      btn.innerText = sugarText;
+      btn.dataset.sugar = sugar;
+      btn.addEventListener("click", () => selectSugar(sugar, btn));
+      sugarDiv.appendChild(btn);
+    });
+  }
+  
+  // 糖度备注
+  if (drink.notes.sugar) {
+    sugarNoteDiv.innerHTML = drink.notes.sugar;
+  } else {
+    sugarNoteDiv.innerHTML = "";
+  }
+  
+  // 牛奶选项
+  if (drink.canAddMilk || drink.canChangeMilk) {
+    milkSection.style.display = "block";
+    milkOptionsDiv.innerHTML = "";
+    
+    if (drink.canAddMilk && drink.milk === "none") {
+      // 美式咖啡可以加奶
+      const btn1 = document.createElement("button");
+      btn1.innerText = "No Milk / 不加奶";
+      btn1.dataset.milk = "No Milk";
+      btn1.addEventListener("click", () => selectMilk("No Milk", btn1));
+      
+      const btn2 = document.createElement("button");
+      btn2.innerText = "Add Milk / 加牛奶";
+      btn2.dataset.milk = "Add Milk";
+      btn2.addEventListener("click", () => selectMilk("Add Milk", btn2));
+      
+      milkOptionsDiv.appendChild(btn1);
+      milkOptionsDiv.appendChild(btn2);
+      milkNoteDiv.innerHTML = "Only regular milk available / 只能加普通牛奶";
+    } else if (drink.canChangeMilk && drink.milk === "regular") {
+      // 拿铁或抹茶拿铁可以换奶
+      const btn1 = document.createElement("button");
+      btn1.innerText = "Regular Milk / 普通牛奶";
+      btn1.dataset.milk = "Regular Milk";
+      btn1.addEventListener("click", () => selectMilk("Regular Milk", btn1));
+      
+      const btn2 = document.createElement("button");
+      btn2.innerText = "Oat Milk / 燕麦奶";
+      btn2.dataset.milk = "Oat Milk";
+      btn2.addEventListener("click", () => selectMilk("Oat Milk", btn2));
+      
+      milkOptionsDiv.appendChild(btn1);
+      milkOptionsDiv.appendChild(btn2);
+      milkNoteDiv.innerHTML = "Can change to oat milk / 可换燕麦奶";
+    } else {
+      milkSection.style.display = "none";
+    }
+  } else {
+    milkSection.style.display = "none";
+  }
+  
+  // 加料选项
+  extraOptionsDiv.innerHTML = "";
+  let hasExtraOptions = false;
+  
+  if (drink.canAddShot) {
+    hasExtraOptions = true;
+    const btn = document.createElement("button");
+    btn.innerText = "Extra Espresso Shot / 加一份浓缩";
+    btn.dataset.extra = "Extra Espresso";
+    btn.addEventListener("click", () => toggleExtra("Extra Espresso", btn));
+    extraOptionsDiv.appendChild(btn);
+  }
+  
+  if (drink.hasBoba) {
+    hasExtraOptions = true;
+    const btn = document.createElement("button");
+    btn.innerText = "Crystal Boba / 水晶珍珠";
+    btn.dataset.extra = "Crystal Boba";
+    btn.addEventListener("click", () => toggleExtra("Crystal Boba", btn));
+    extraOptionsDiv.appendChild(btn);
+    extraNoteDiv.innerHTML = "If not selected, cup may not be full / 如若不选择则可能不满杯";
+  } else {
+    extraNoteDiv.innerHTML = "";
+  }
+  
+  if (hasExtraOptions) {
+    extraSection.style.display = "block";
+  } else {
+    extraSection.style.display = "none";
+  }
+  
+  resultDiv.innerHTML = "";
+}
+
+function selectTemperature(temp, button) {
+  // 移除所有温度按钮的选中状态
+  document.querySelectorAll('#temp button').forEach(btn => {
+    btn.classList.remove('selected');
+  });
+  
+  // 设置当前选中
+  button.classList.add('selected');
+  order.temp = temp;
+  checkComplete();
+}
+
+function selectSugar(sugar, button) {
+  // 移除所有糖度按钮的选中状态
+  document.querySelectorAll('#sugar button').forEach(btn => {
+    btn.classList.remove('selected');
+  });
+  
+  // 设置当前选中
+  button.classList.add('selected');
+  order.sugar = sugar;
+  checkComplete();
+}
+
+function selectMilk(milk, button) {
+  // 移除所有牛奶按钮的选中状态
+  document.querySelectorAll('#milk-options button').forEach(btn => {
+    btn.classList.remove('selected');
+  });
+  
+  // 设置当前选中
+  button.classList.add('selected');
+  order.milk = milk;
+  checkComplete();
+}
+
+function toggleExtra(extra, button) {
+  if (!order.extra) order.extra = [];
+  
+  if (order.extra.includes(extra)) {
+    // 移除加料
+    order.extra = order.extra.filter(item => item !== extra);
+    button.classList.remove('selected');
+  } else {
+    // 添加加料
+    order.extra.push(extra);
+    button.classList.add('selected');
+  }
+  
+  checkComplete();
+}
+
+function checkComplete() {
+  const requiredFields = ['temp', 'sugar'];
+  const isComplete = requiredFields.every(field => order[field] !== null);
+  
+  if (selectedDrink && isComplete) {
+    // 对于需要牛奶选择的饮品，检查是否已选择
+    const milkRequired = (selectedDrink.canAddMilk || selectedDrink.canChangeMilk);
+    if (milkRequired && !order.milk) {
+      return; // 牛奶未选择，不显示订单摘要
+    }
+    
+    // 温度中英对照
+    let tempDisplay = "";
+    if (order.temp === "Iced") {
+      tempDisplay = "Iced / 冰的";
+    } else if (order.temp === "Hot") {
+      tempDisplay = "Hot / 热的";
+    }
+    
+    // 糖度中英对照
+    let sugarDisplay = "";
+    if (order.sugar === "Fixed") {
+      sugarDisplay = "Fixed / 固定";
+    } else if (order.sugar === 0) {
+      sugarDisplay = "0% (No Sugar / 无糖)";
+      if (selectedDrink.notes.sugar && (selectedDrink.notes.sugar.includes("still sweet") || selectedDrink.notes.sugar.includes("slightly sweet"))) {
+        sugarDisplay += " - Still sweet / 仍甜";
+      }
+    } else if (order.sugar === 50) {
+      sugarDisplay = "50% (Half Sugar / 半糖)";
+      if (selectedDrink.notes.sugar && selectedDrink.notes.sugar.includes("but still sweet")) {
+        sugarDisplay += " - Still sweet / 仍甜";
+      }
+    } else if (order.sugar === 100) {
+      sugarDisplay = "100% (Full Sugar / 全糖)";
+    }
+    
+    // 牛奶中英对照
+    let milkDisplay = "";
+    if (order.milk === "No Milk") {
+      milkDisplay = "No Milk / 不加奶";
+    } else if (order.milk === "Add Milk") {
+      milkDisplay = "Add Milk / 加牛奶";
+    } else if (order.milk === "Regular Milk") {
+      milkDisplay = "Regular Milk / 普通牛奶";
+    } else if (order.milk === "Oat Milk") {
+      milkDisplay = "Oat Milk / 燕麦奶";
+    }
+    
+    // 加料中英对照
+    let extrasDisplay = "";
+    if (order.extra && order.extra.length > 0) {
+      const extrasTranslated = order.extra.map(extra => {
+        if (extra === "Extra Espresso") {
+          return "Extra Espresso Shot / 加一份浓缩";
+        } else if (extra === "Crystal Boba") {
+          return "Crystal Boba / 水晶珍珠";
+        }
+        return extra;
+      });
+      extrasDisplay = extrasTranslated.join(", ");
+    }
+    
+    // 根据选择的牛奶类型调整过敏原显示
+    let allergensToShow = [];
+    if (selectedDrink.allergens && selectedDrink.allergens.length > 0) {
+      // 如果选择了燕麦奶，将牛奶过敏原替换为谷物过敏原
+      if ((selectedDrink.en === "Matcha Latte" || selectedDrink.en === "Classic Latte") && order.milk === "Oat Milk") {
+        allergensToShow = selectedDrink.allergens.filter(item => item !== "Milk");
+        allergensToShow.push("Oats"); // 添加谷物过敏原
+      } else {
+        allergensToShow = selectedDrink.allergens;
+      }
+    }
+    
+    // 过敏原中英对照
+    let allergensDisplay = "";
+    if (allergensToShow.length > 0) {
+      const allergensTranslated = allergensToShow.map(allergen => {
+        if (allergen === "Milk") return "Milk / 牛奶";
+        if (allergen === "Nuts") return "Nuts / 坚果";
+        if (allergen === "Honey") return "Honey / 蜂蜜";
+        if (allergen === "Oats") return "Oats / 燕麦";
+        return allergen;
+      });
+      allergensDisplay = allergensTranslated.join(", ");
+    }
+    
+    resultDiv.innerHTML = `
+      <div class="card">
+        <h2>✅ Order Summary / 点单确认</h2>
+        <p><strong>${order.en} / ${order.cn}</strong></p>
+        ${allergensDisplay ? `<p class="allergy">⚠️ Contains / 含: ${allergensDisplay}</p>` : ""}
+        <p>Temperature / 温度: ${tempDisplay}</p>
+        <p>Sugar / 糖度: ${sugarDisplay}</p>
+        ${order.milk ? `<p>Milk / 奶: ${milkDisplay}</p>` : ""}
+        ${order.extra && order.extra.length > 0 ? `<p>Extras / 加料: ${extrasDisplay}</p>` : ""}
+        <div class="notice">
+          📱 Please show this screen to our staff, they will help you complete your order. Have a nice day! 😉
+        </div>
+      </div>
+    `;
+  }
+}
+</script>
+
+</body>
+</html>
